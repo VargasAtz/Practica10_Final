@@ -15,25 +15,21 @@ WebServer server(80);
 // === PROTOTIPOS DE FUNCIONES ===
 void configurarServidorWeb();
 
-// ==========================================
-// 2. CONFIGURACIÓN DE HARDWARE (PINES ACTUALES)
-// ==========================================
-// Sensor DS18B20
 const int ONE_WIRE_BUS = 25; 
 OneWire oneWire(ONE_WIRE_BUS);
 DallasTemperature sensors(&oneWire);
 
-// Servomotor para el Dimmer (GPIO 26)
+// Servomotor para el Dimmer 
 const int SERVO_PIN = 26;
 Servo myServo;
 const int THETA_MIN = 20;  // 0% de potencia del foco
 const int THETA_MAX = 180; // 100% de potencia del foco
 
-// Actuadores (Lógica activa en LOW para relés Normalmente Abiertos)
-const int RELAY_PELTIER = 27; // Celda Peltier (SIEMPRE ENCENDIDA)
-const int RELAY_VENT1 = 14;   // Ventilador Disipador Peltier (SIEMPRE ENCENDIDO)
-const int RELAY_VENT2 = 12;   // Ventilador Interno 1 (SIEMPRE ENCENDIDO)
-const int RELAY_VENT3 = 13;   // Ventilador Interno 2 (SIEMPRE ENCENDIDO)
+// Actuadores 
+const int RELAY_PELTIER = 27; // Celda Peltier
+const int RELAY_VENT1 = 14;   // Ventilador Disipador Peltier
+const int RELAY_VENT2 = 12;   // Ventilador Interno 1 
+const int RELAY_VENT3 = 13;   // Ventilador Interno 2 
 
 // LEDs Indicadores
 const int LED_ROJO = 16;  // Foco entregando potencia
@@ -363,13 +359,11 @@ void loop() {
   // Atender peticiones de la página web
   server.handleClient();
 
-  // Mantener Peltier y ventiladores encendidos continuamente
   digitalWrite(RELAY_PELTIER, HIGH);
   digitalWrite(RELAY_VENT1, LOW);
   digitalWrite(RELAY_VENT2, HIGH); 
   digitalWrite(RELAY_VENT3, LOW); 
 
-  // Algoritmo PID Discreto (Ts = 1.0 segundo)
   unsigned long tiempoActual = millis();
   if (tiempoActual - tiempoAnteriorPID >= intervaloPID) {
     float Ts = (tiempoActual - tiempoAnteriorPID) / 1000.0;
@@ -430,7 +424,7 @@ void configurarServidorWeb() {
     server.send_P(200, "text/html", index_html);
   });
 
-  // Entrega los datos en tiempo real (JSON)
+  // Entrega los datos en tiempo real
   server.on("/data", HTTP_GET, []() {
     String json = "{";
     json += "\"vp\":" + String(tempActual, 2) + ",";
